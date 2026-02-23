@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakura Listener</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sakura Listener</h1>
+            <p class="subtitle">Voice-activated assistant interface</p>
+        </header>
+
+        <main>
+            <div class="status-card">
+                <div class="status-indicator" id="statusIndicator">
+                    <div class="pulse"></div>
+                </div>
+                <p class="status-text" id="statusText">Initializing...</p>
+                <p class="transcription" id="transcription"></p>
+            </div>
+
+            <div class="controls">
+                <button id="startBtn" class="btn btn-primary">Start Listening</button>
+                <button id="stopBtn" class="btn btn-secondary" disabled>Stop</button>
+            </div>
+
+            <div class="settings-card">
+                <h3>Settings</h3>
+                <div class="setting-group">
+                    <label for="wakeWords">Wake Words (comma-separated)</label>
+                    <input 
+                        type="text" 
+                        id="wakeWords" 
+                        placeholder="hey sakura, 小樱"
+                        value="hey sakura, sakura, 小樱"
+                    >
+                </div>
+                <div class="setting-group">
+                    <label for="endpoint">OpenClaw Endpoint</label>
+                    <input 
+                        type="text" 
+                        id="endpoint" 
+                        placeholder="http://localhost:8080/api/message"
+                        value=""
+                    >
+                    <p class="help-text">Leave empty to log to console only</p>
+                </div>
+                <div class="setting-group">
+                    <label for="language">Recognition Language</label>
+                    <select id="language">
+                        <option value="en-US">English (US)</option>
+                        <option value="zh-CN">中文（简体）</option>
+                        <option value="ja-JP">日本語</option>
+                        <option value="auto">Auto-detect</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="continuousMode" checked>
+                        Continuous listening mode
+                    </label>
+                </div>
+                <button id="saveSettings" class="btn btn-secondary">Save Settings</button>
+            </div>
+
+            <div class="log-card">
+                <h3>Activity Log</h3>
+                <div id="logContainer" class="log-container"></div>
+                <button id="clearLog" class="btn btn-tertiary">Clear Log</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>Built for OpenClaw • Privacy-focused • Local processing</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
