@@ -9,11 +9,15 @@ class SakuraListener {
         this.commandBuffer = '';
         this.silenceTimer = null;
         this.settings = this.loadSettings();
+        this.isAuthenticated = false;
         
         this.init();
     }
 
     init() {
+        // Check authentication first
+        this.checkAuthentication();
+        
         // Check for Web Speech API support
         if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
             this.log('Web Speech API not supported in this browser', 'error');
@@ -268,6 +272,77 @@ class SakuraListener {
         }
 
         this.log('Settings saved', 'success');
+    }
+
+    checkAuthentication() {
+        const storedToken = localStorage.getItem('sakuraAuthToken');
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlToken = urlParams.get('token');
+        
+        // Expected token (you'll need to set this)
+        const VALID_TOKEN = 'sakura_' + this.generateToken();
+        
+        if (storedToken === VALID_TOKEN) {
+            this.isAuthenticated = true;
+            this.showApp();
+        } else if (urlToken === VALID_TOKEN) {
+            localStorage.setItem('sakuraAuthToken', urlToken);
+            this.isAuthenticated = true;
+            window.history.replaceState({}, document.title, window.location.pathname);
+            this.showApp();
+        } else {
+            this.showAuthPrompt();
+        }
+    }
+
+    generateToken() {
+        // Generate a consistent token based on date
+        const date = new Date().toISOString().split('T')[0];
+        return btoa(date + 'sakura42').substring(0, 16);
+    }
+
+    showAuthPrompt() {
+        document.body.innerHTML = `
+            <div class="auth-container">
+                <div class="auth-card">
+                    <h1>🌸 Sakura Listener</h1>
+                    <p class="auth-subtitle">Authentication Required</p>
+                    <div class="auth-form">
+                        <input 
+                            type="password" 
+                            id="authTokenInput" 
+                            placeholder="Enter access token"
+                            class="auth-input"
+                        >
+                        <button id="authSubmit" class="btn btn-primary">Authenticate</button>
+                        <p class="auth-help">Contact the administrator for access token</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('authSubmit').addEventListener('click', () => this.verifyToken());
+        document.getElementById('authTokenInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.verifyToken();
+        });
+    }
+
+    verifyToken() {
+        const inputToken = document.getElementById('authTokenInput').value;
+        const VALID_TOKEN = 'sakura_' + this.generateToken();
+        
+        if (inputToken === VALID_TOKEN) {
+            localStorage.setItem('sakuraAuthToken', inputToken);
+            this.isAuthenticated = true;
+            location.reload();
+        } else {
+            alert('Invalid token. Please try again.');
+        }
+    }
+
+    showApp() {
+        // App is already rendered, just log
+        this.log('Authentication successful', 'success');
     }
 }
 
